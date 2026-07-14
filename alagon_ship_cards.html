@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Мастерская Алагона — Конструктор боевого корабля</title>
+<style>
+  :root{
+    --bg: #16130f;
+    --parchment: #efe3c8;
+    --parchment-dim: #d9caa6;
+    --ink: #241c12;
+    --gold: #c8a24a;
+    --hull: #8a5a34;
+    --sails: #3d6e8a;
+    --weapons: #9b3b3b;
+    --module: #6a4c93;
+  }
+  * { box-sizing: border-box; }
+  body{
+    margin:0;
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: radial-gradient(ellipse at top, #241d16 0%, var(--bg) 70%);
+    color: var(--parchment);
+    padding: 32px 20px 80px;
+  }
+  header{ max-width: 1100px; margin: 0 auto 30px; text-align: center; }
+  header h1{ font-size: 2.1em; letter-spacing: 1px; margin-bottom: 6px; color: var(--gold); text-shadow: 0 2px 6px rgba(0,0,0,.5); }
+  header p.sub{ color: var(--parchment-dim); font-size: 1.05em; max-width: 720px; margin: 0 auto; line-height: 1.5; }
+  .rules{
+    max-width: 900px; margin: 22px auto 0;
+    background: rgba(0,0,0,.25);
+    border: 1px solid rgba(200,162,74,.35);
+    border-radius: 10px; padding: 14px 20px;
+    font-size: .95em; color: var(--parchment-dim); line-height: 1.6;
+  }
+  .rules b{ color: var(--gold); }
+
+  table.statcompare{
+    max-width: 900px; margin: 24px auto 0; width: 100%;
+    border-collapse: collapse; font-size: .9em;
+    background: rgba(0,0,0,.2); border-radius: 8px; overflow: hidden;
+  }
+  table.statcompare th, table.statcompare td{
+    padding: 8px 12px; border-bottom: 1px solid rgba(200,162,74,.2); text-align: left;
+  }
+  table.statcompare th{ color: var(--gold); background: rgba(200,162,74,.1); }
+  table.statcompare td.hi{ color: #9fd694; }
+  table.statcompare td.lo{ color: #d98b8b; }
+
+  main{ max-width: 1200px; margin: 0 auto; }
+  section.category{ margin-top: 46px; }
+  .cat-header{ display:flex; align-items:center; gap: 14px; margin-bottom: 18px; }
+  .cat-header .bar{ width: 6px; height: 34px; border-radius: 3px; }
+  .cat-header h2{ font-size: 1.5em; margin: 0; color: var(--parchment); }
+  .cat-header span.pick{ font-size: .8em; color: var(--parchment-dim); font-style: italic; }
+  .cards{ display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 20px; }
+  .card{
+    background: linear-gradient(160deg, #2a2118 0%, #1c160f 100%);
+    border: 1px solid rgba(200,162,74,.25); border-radius: 12px;
+    padding: 18px 18px 14px; position: relative;
+    box-shadow: 0 6px 18px rgba(0,0,0,.35);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .card:hover{ transform: translateY(-3px); box-shadow: 0 10px 26px rgba(0,0,0,.5); }
+  .card .art-slot{
+    height: 90px; border-radius: 8px; margin-bottom: 12px;
+    display:flex; align-items:center; justify-content:center;
+    font-size: .72em; color: rgba(239,227,200,.5);
+    border: 1px dashed rgba(200,162,74,.3); text-align:center; padding: 6px;
+  }
+  .card h3{ margin: 0 0 2px; font-size: 1.15em; color: var(--gold); }
+  .card .sub{ font-size: .72em; color: #cbb98a; font-style: italic; margin-bottom: 8px; }
+  .effect{
+    background: rgba(200,162,74,.12); border-left: 3px solid var(--gold);
+    padding: 6px 10px; font-size: .9em; margin-bottom: 10px; color: var(--parchment);
+  }
+  .flavor{ font-style: italic; color: var(--parchment-dim); font-size: .88em; line-height: 1.4; margin-bottom: 10px; }
+  .tag{
+    display:inline-block; font-size: .7em; padding: 2px 8px; border-radius: 10px;
+    background: rgba(200,162,74,.15); color: var(--gold); margin-bottom: 8px;
+  }
+  details{ margin-top: 8px; font-size: .82em; }
+  summary{ cursor: pointer; color: var(--gold); outline: none; user-select: none; }
+  .prompt-box{
+    margin-top: 8px; background: #0f0d0a; border: 1px solid rgba(200,162,74,.2);
+    border-radius: 6px; padding: 10px; font-family: 'Courier New', monospace;
+    font-size: .78em; color: #d3c9a8; line-height: 1.5; white-space: pre-wrap;
+  }
+  .copy-btn{
+    margin-top: 6px; background: transparent; border: 1px solid var(--gold);
+    color: var(--gold); border-radius: 5px; padding: 3px 10px; font-size: .78em;
+    cursor: pointer; font-family: inherit;
+  }
+  .copy-btn:hover{ background: rgba(200,162,74,.15); }
+  .copy-btn.copied{ background: var(--gold); color: #1c160f; }
+
+  .cat-hull .bar{ background: var(--hull); } .cat-hull .card{ border-top: 3px solid var(--hull); }
+  .cat-sails .bar{ background: var(--sails); } .cat-sails .card{ border-top: 3px solid var(--sails); }
+  .cat-weapons .bar{ background: var(--weapons); } .cat-weapons .card{ border-top: 3px solid var(--weapons); }
+  .cat-module .bar{ background: var(--module); } .cat-module .card{ border-top: 3px solid var(--module); }
+
+  footer{ max-width: 900px; margin: 50px auto 0; text-align:center; color: var(--parchment-dim); font-size: .85em; opacity: .7; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⚓ Мастерская Алагона</h1>
+  <p class="sub">Осада снята, верфи города — в вашем распоряжении на одну ночь. Мастера готовы помочь собрать боевой корабль из того, что есть под рукой. Обычный, работящий корабль — не волшебный артефакт.</p>
+  <div class="rules">
+    <b>Как собирать:</b> 1 карта «Корпус» (задаёт число орудийных слотов) + 1 карта «Паруса» + вооружение по числу слотов корпуса + 1 карта «Спецмодуль». «Каравелла» и «Экспериментальный корпус» дают дополнительный слот спецмодуля.
+  </div>
+  <table class="statcompare">
+    <tr><th>Корпус</th><th>Скорость</th><th>Манёвр</th><th>Прочность</th><th>Экипаж / трюм</th><th>Слоты вооружения</th></tr>
+    <tr><td>Шлюп (Быстрый рейдер)</td><td class="hi">высокая</td><td class="hi">высокая</td><td class="lo">низкая</td><td>маленький</td><td>1</td></tr>
+    <tr><td>Тяжёлый галеон</td><td class="lo">низкая</td><td class="lo">низкая</td><td class="hi">высокая</td><td>большой</td><td>3</td></tr>
+    <tr><td>Каравелла (универсал)</td><td>средняя</td><td>средняя</td><td>средняя</td><td>средний</td><td>2 (+1 спецмодуль)</td></tr>
+    <tr><td>Экспериментальный корпус</td><td>по ситуации</td><td>по ситуации</td><td>по ситуации</td><td>по ситуации</td><td>2</td></tr>
+  </table>
+</header>
+
+<main id="app"></main>
+
+<footer>Мастерская Алагона · конструктор боевого корабля · карточки для стола</footer>
+
+<script>
+const DATA = [
+  {
+    key: 'hull',
+    title: 'Корпус',
+    pick: 'выбрать 1',
+    catClass: 'cat-hull',
+    items: [
+      {
+        name: 'Быстрый рейдер',
+        sub: 'Шлюп',
+        effect: 'Скорость и манёвренность высокие, прочность корпуса низкая, экипаж маленький, орудийный слот: 1',
+        flavor: 'Лёгкий и юркий корпус — уйдёт от погони, но не выдержит лобового боя.',
+        prompt: 'digital painting of a small fast single-masted warship hull (sloop) under construction in a busy shipyard, narrow lean lines, carpenters fitting light planking, dawn light on the docks, dark fantasy RPG card illustration, painterly concept art, ornate card border, cool blue-grey color palette'
+      },
+      {
+        name: 'Тяжёлый галеон',
+        sub: '',
+        effect: 'Прочность корпуса и трюм большие, экипаж большой, орудийные слоты: 3, скорость и манёвренность низкие',
+        flavor: 'Неповоротливая крепость на воде — раздавит массой, если успеет догнать.',
+        prompt: 'digital painting of a massive heavy galleon hull reinforced with thick oak planks and iron bands, low and broad in the water, multiple gun ports along the side, dockyard scaffolding, dramatic warm torchlight, dark fantasy RPG card illustration, painterly concept art, ornate card border, muted earthy color palette'
+      },
+      {
+        name: 'Каравелла',
+        sub: 'Универсал',
+        effect: 'Все показатели средние; строится быстрее и дешевле; орудийные слоты: 2, плюс дополнительный слот спецмодуля',
+        flavor: 'Ничем не выделяется, зато мастера соберут её за одну ночь, и под любые доработки она годится.',
+        prompt: 'digital painting of a well-proportioned mid-size caravel hull under construction in a shipyard workshop, craftsmen with tools around wooden scaffolding, balanced practical design, warm lantern light, dark fantasy RPG card illustration, painterly concept art, ornate card border, balanced warm neutral color palette'
+      },
+      {
+        name: 'Экспериментальный корпус',
+        sub: 'опционально',
+        effect: 'Одна сильная уникальная черта плюс один встроенный недостаток — определите вместе с игроками по происхождению корпуса; орудийные слоты: 2',
+        flavor: 'Наспех перестроенный из трофейного остова, снятого во время осады, — с чужими секретами и чужими же слабостями.',
+        prompt: 'digital painting of a battle-damaged captured warship hull being hastily rebuilt in a shipyard, mismatched planking and salvaged fittings, workers patching old scars, overcast light, dark fantasy RPG card illustration, painterly concept art, ornate card border, weathered grey-brown color palette'
+      }
+    ]
+  },
+  {
+    key: 'sails',
+    title: 'Паруса',
+    pick: 'выбрать 1',
+    catClass: 'cat-sails',
+    items: [
+      {
+        name: 'Малые паруса',
+        sub: '',
+        effect: '+ манёвренность, − скорость',
+        flavor: 'Хорошо слушается руля, но не разгонится в погоне.',
+        prompt: 'digital painting of a warship rigged with small compact sails for tight maneuvering, ropes and rigging taut, ship turning sharply through waves, dark fantasy RPG card illustration, painterly concept art, ornate card border, slate-grey color palette'
+      },
+      {
+        name: 'Средние паруса',
+        sub: '',
+        effect: 'Без модификаторов — баланс скорости и манёвренности',
+        flavor: 'Обычная рабочая оснастка без сюрпризов.',
+        prompt: 'digital painting of a warship with standard medium-sized sails catching a steady wind, practical rigging, calm sea, workmanlike shipyard aesthetic, dark fantasy RPG card illustration, painterly concept art, ornate card border, neutral cream and grey palette'
+      },
+      {
+        name: 'Большие паруса',
+        sub: '',
+        effect: '+ скорость, − манёвренность',
+        flavor: 'Хороша в прямой гонке, но плохо слушается руля на резких поворотах.',
+        prompt: 'digital painting of a warship with enormous billowing sails full of wind, towering masts, ship cutting fast through open water, sense of speed, dark fantasy RPG card illustration, painterly concept art, ornate card border, pale sky-blue and cream color palette'
+      }
+    ]
+  },
+  {
+    key: 'weapons',
+    title: 'Вооружение',
+    pick: 'по числу орудийных слотов корпуса',
+    catClass: 'cat-weapons',
+    items: [
+      {
+        name: 'Баллисты',
+        sub: 'Точное дальнобойное орудие',
+        effect: 'Высокая точность по одной цели, хорошо против экипажа и такелажа врага, большая дальность',
+        flavor: 'Тяжёлый гарпун пробивает борт вражеского судна с полукилометра.',
+        prompt: 'digital painting of a massive wooden ballista mounted on a warship deck, huge iron bolt loaded, crew winching it back, ocean horizon behind, dramatic side lighting, dark fantasy RPG card illustration, painterly concept art, ornate card border, dark wood and iron color palette'
+      },
+      {
+        name: 'Катапульты',
+        sub: 'Осадное орудие площадного удара',
+        effect: 'Урон по области, бонус против портов и построек, ниже точность по манёвренным целям',
+        flavor: 'Каменный снаряд, пущенный катапультой, оставляет пробоину размером с телегу.',
+        prompt: 'digital painting of a heavy shipboard catapult launching a burning boulder toward an enemy fortification, deck crew bracing the mechanism, explosive impact in the distance, dark fantasy RPG card illustration, painterly concept art, ornate card border, fiery orange and dark brown palette'
+      },
+      {
+        name: 'Огнемёты',
+        sub: 'Ближний огненный удар',
+        effect: 'Поджигает вражеский корабль (урон со временем), короткая дистанция, риск для своего судна при абордаже',
+        flavor: 'Мастера-алхимики заправили баки горючей смесью — достаточно одной искры.',
+        prompt: 'digital painting of a shipboard flame-projector spewing a jet of alchemical fire across the water toward an enemy vessel, glowing embers and smoke, night battle scene, dark fantasy RPG card illustration, painterly concept art, ornate card border, deep black and burning orange palette'
+      },
+      {
+        name: 'Абордажные крюки',
+        sub: 'Гарпунные лебёдки',
+        effect: 'Подтягивает вражеский корабль вплотную, даёт бонус к проверкам абордажа',
+        flavor: 'Тяжёлые крюки на цепях впиваются в чужой борт и тянут его навстречу клинкам.',
+        prompt: 'digital painting of massive grappling hooks on heavy chains launching from a warship deck toward an enemy ship, winch mechanism straining, sailors readying for boarding, tense action lighting, dark fantasy RPG card illustration, painterly concept art, ornate card border, rusted iron and dark rope color palette'
+      },
+      {
+        name: 'Зачарованный фокусатор',
+        sub: 'опционально, нужен маг-доброволец',
+        effect: 'Канализирует магию заклинателя в корабельный залп; доступно, только если в мастерской или партии есть маг, согласный помочь',
+        flavor: 'Редкая доработка — не всякая мастерская возьмётся её ставить.',
+        prompt: 'digital painting of an arcane focusing apparatus being installed on a warship prow by a robed spellcaster and shipwrights working together, faint magical glow, practical workshop setting, dark fantasy RPG card illustration, painterly concept art, ornate card border, muted violet and dark wood palette'
+      }
+    ]
+  },
+  {
+    key: 'module',
+    title: 'Спецмодуль',
+    pick: 'выбрать 1',
+    catClass: 'cat-module',
+    items: [
+      {
+        name: 'Усиленный руль',
+        sub: '',
+        effect: 'Позволяет перебрасывать неудачные проверки манёвра/разворота корабля',
+        flavor: 'Штурвал из крепкого дерева слушается даже самой грубой руки.',
+        prompt: 'digital painting of a reinforced ship helm made of dark oak and iron fittings, helmsman gripping it firmly during a tense turn, practical workshop craftsmanship, dark fantasy RPG card illustration, painterly concept art, ornate card border, brass and dark oak palette'
+      },
+      {
+        name: 'Тайный отсек',
+        sub: 'Скрытый трюм',
+        effect: 'Позволяет прятать груз, пленников или самих себя от досмотра',
+        flavor: 'Фальшивая переборка неотличима от обычной обшивки — пока не знаешь, где искать.',
+        prompt: 'digital painting of a hidden compartment behind a false wooden wall panel inside a ship hold, a sliding hatch slightly ajar revealing smuggled crates, lantern light and shadows, dark fantasy RPG card illustration, painterly concept art, ornate card border, warm brown and shadow palette'
+      },
+      {
+        name: 'Усиленный трюм',
+        sub: '',
+        effect: 'Значительно увеличивает грузоподъёмность и позволяет брать больше припасов в долгий поход',
+        flavor: 'Мастера растянули каркас трюма так, что в него влезает вдвое больше добра.',
+        prompt: 'digital painting of a vast reinforced ship cargo hold packed with barrels, crates and chests, wide wooden beams overhead, a lantern hanging in the depths, dark fantasy RPG card illustration, painterly concept art, ornate card border, deep brown and gold accent palette'
+      },
+      {
+        name: 'Лазарет',
+        sub: 'Судовой лазарет',
+        effect: 'Экипаж быстрее восстанавливает силы и мораль, бонус к проверкам выносливости команды в долгом бою',
+        flavor: 'Небольшая каюта с травами, бинтами и заботливым лекарем — команда держится дольше.',
+        prompt: 'digital painting of a small cozy ship infirmary cabin with herbs, bandages and medical tools, a healer tending to a wounded sailor by lantern light, warm comforting atmosphere, dark fantasy RPG card illustration, painterly concept art, ornate card border, warm amber and soft red palette'
+      },
+      {
+        name: 'Смотровая площадка',
+        sub: 'Крюйс-марс',
+        effect: 'Бонус к обнаружению кораблей, засад и мелей на дальней дистанции',
+        flavor: 'Матрос на мачте видит чужой парус раньше, чем чужой парус видит вас.',
+        prompt: 'digital painting of a wooden crow\'s nest platform high on a warship mast, a lookout sailor with a spyglass scanning the horizon, wide ocean view below, dark fantasy RPG card illustration, painterly concept art, ornate card border, pale morning color palette'
+      },
+      {
+        name: 'Просмолённая оснастка',
+        sub: 'опционально',
+        effect: 'Такелаж и паруса не боятся непогоды — нет штрафов от шторма и сильного ветра',
+        flavor: 'Просмолённая ткань и канаты держат удар любой бури.',
+        prompt: 'digital painting of dark tar-treated warship rigging and sails holding firm in a raging storm, rain and lightning, crew securing ropes, dramatic chiaroscuro lighting, dark fantasy RPG card illustration, painterly concept art, ornate card border, deep indigo and stormy grey palette'
+      }
+    ]
+  }
+];
+
+function buildCard(item){
+  const div = document.createElement('div');
+  div.className = 'card';
+  div.innerHTML = `
+    <div class="art-slot">место для арта<br>(см. промт ниже)</div>
+    ${item.sub ? `<div class="tag">${item.sub}</div>` : ''}
+    <h3>${item.name}</h3>
+    <div class="effect">${item.effect}</div>
+    <div class="flavor">«${item.flavor}»</div>
+    <details>
+      <summary>Промт для арта (клик)</summary>
+      <div class="prompt-box">${item.prompt}</div>
+      <button class="copy-btn">Скопировать промт</button>
+    </details>
+  `;
+  const btn = div.querySelector('.copy-btn');
+  btn.addEventListener('click', () => {
+    navigator.clipboard.writeText(item.prompt).then(() => {
+      btn.textContent = 'Скопировано!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Скопировать промт'; btn.classList.remove('copied'); }, 1500);
+    });
+  });
+  return div;
+}
+
+const app = document.getElementById('app');
+DATA.forEach(cat => {
+  const section = document.createElement('section');
+  section.className = 'category ' + cat.catClass;
+  section.innerHTML = `
+    <div class="cat-header">
+      <div class="bar"></div>
+      <h2>${cat.title}</h2>
+      <span class="pick">— ${cat.pick}</span>
+    </div>
+  `;
+  const cardsWrap = document.createElement('div');
+  cardsWrap.className = 'cards';
+  cat.items.forEach(item => cardsWrap.appendChild(buildCard(item)));
+  section.appendChild(cardsWrap);
+  app.appendChild(section);
+});
+</script>
+
+</body>
+</html>
